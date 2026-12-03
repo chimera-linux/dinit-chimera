@@ -30,8 +30,11 @@
  */
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <clocale>
 #include <cerrno>
+#include <cmath>
 #include <vector>
 #include <string>
 #include <unordered_map>
