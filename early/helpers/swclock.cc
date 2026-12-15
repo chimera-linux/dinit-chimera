@@ -185,23 +185,23 @@ static int do_start(int dfd, time_t curt, rtc_mod_t mod) {
         goto regular_set;
     }
 
-    /* set it in place of the timestamp */
+    /* set it in place of the timestamp, unless the timestamp is newer */
     tv.tv_sec = (time_t)rtc_epoch;
-    goto do_set;
 
 regular_set:
-    /* no or bogus timestamp */
-    if (stat_reg(dfd, TS_FILE, &st) < 0) {
-        return 0;
+    /* the timestamp also bounds the rtc-based time: an rtc that lost its
+     * value (flat battery) restarts from its epoch, and the offset saved
+     * for a running rtc then gives a time far in the past
+     */
+    if ((stat_reg(dfd, TS_FILE, &st) == 0) && (st.st_atime > tv.tv_sec)) {
+        tv.tv_sec = st.st_atime;
     }
 
-    tv.tv_sec = st.st_atime;
-    /* timestamp is older than we have right now */
+    /* neither is newer than what we have right now */
     if (tv.tv_sec < curt) {
         return 0;
     }
 
-do_set:
     /* set it */
     if (settimeofday(&tv, nullptr) < 0) {
         err(1, "settimeofday");
