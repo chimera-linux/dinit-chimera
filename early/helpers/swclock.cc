@@ -248,8 +248,11 @@ static int do_stop(int dfd, time_t curt, rtc_mod_t mod) {
     }
 
     /* diff it against current time */
-    if ((unsigned long long)curt <= epoch) {
-        /* do not save zero or negative offset; it means the rtc is updating */
+    if ((unsigned long long)curt <= (epoch + 1)) {
+        /* do not save zero or negative offset; it means the rtc is updating;
+         * one second is only the rtc's whole-second resolution (it was just
+         * written from the system time), not an rtc that stopped
+         */
         goto regular_save;
     }
 
